@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon espace — SoFly (SF)</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/compte.css" />
+</head>
+<body class="account-body">
+  <header class="site-header">
+    <div class="brand-group">
+      <a href="../index.html" class="brand-logo" aria-label="Accueil SoFly">
+        <img src="../assets/logo-sf.svg" alt="Logo SF" />
+        <span class="brand-name">SoFly</span>
+      </a>
+      <nav class="main-nav">
+        <a href="../index.html#catalogue">Catalogue</a>
+        <a href="./compte.html" class="active">Mon espace</a>
+      </nav>
+    </div>
+
+    <div class="header-actions">
+      <div class="user-badge-header">
+        <span class="user-avatar-circle" id="headerAvatar">CD</span>
+        <div class="user-badge-meta">
+          <strong id="headerFirstName">Camille</strong>
+          <span>Profil principal</span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline" id="logoutBtn">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="account-container">
+    <!-- Bannière personnalisée -->
+    <section class="welcome-banner" aria-label="Bienvenue">
+      <p class="welcome-eyebrow">VOTRE ESPACE SOFLY</p>
+      <h1 id="welcomeHeading">Bienvenue, Camille Dupont</h1>
+      <p>Vos histoires, vos envies. Retrouvez tout votre univers au même endroit.</p>
+    </section>
+
+    <div class="account-grid">
+      <!-- Colonne gauche : Informations du compte -->
+      <aside class="account-info-card" aria-label="Informations du compte">
+        <h2>Informations du compte</h2>
+
+        <div class="info-profile-head">
+          <span class="user-avatar-circle" id="cardAvatar">CD</span>
+          <div>
+            <strong id="infoFullName">Camille Dupont</strong>
+            <span>Profil principal</span>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-item">
+            <label>Nom</label>
+            <p id="infoNom">Dupont</p>
+          </div>
+          <div class="info-item">
+            <label>Prénom(s)</label>
+            <p id="infoPrenom">Camille</p>
+          </div>
+          <div class="info-item">
+            <label>E-mail</label>
+            <p id="infoEmail">camille.dupont@example.com</p>
+          </div>
+          <div class="info-item">
+            <label>Date de naissance</label>
+            <p id="infoBirthdate">14 juin 1996</p>
+          </div>
+        </div>
+
+        <div class="subscription-box">
+          <div class="subscription-top">
+            <span>ABONNEMENT ACTUEL</span>
+            <span class="status-pill">Actif</span>
+          </div>
+
+          <div class="plan-active-banner">
+            <strong id="infoPlanName">Forfait Standard</strong>
+            <span class="plan-quality-tag" id="infoPlanQuality">Full HD</span>
+          </div>
+
+          <p class="subscription-desc" id="infoPlanDesc">
+            Vos films et séries en haute définition.
+          </p>
+          <p class="demo-footnote">Profil de démonstration</p>
+        </div>
+      </aside>
+
+      <!-- Colonne droite : Ma liste à voir -->
+      <section aria-label="Ma liste à voir">
+        <div class="watchlist-header">
+          <div class="watchlist-title-group">
+            <h2>Ma liste à voir</h2>
+            <span class="count-pill" id="watchlistCount">0 films</span>
+          </div>
+        </div>
+        <p class="watchlist-subtitle">Gardez vos prochaines envies à portée d'écran.</p>
+
+        <div class="watchlist-grid" id="watchlistGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© SoFly · Le streaming nouvelle génération</span>
+    <div class="footer-links">
+      <a href="../index.html">Confidentialité</a>
+      <a href="../index.html">Conditions d'utilisation</a>
+      <a href="../index.html">Aide</a>
+    </div>
+  </footer>
+
+  <script src="../js/auth-storage.js"></script>
+  <script src="../js/compte.js"></script>
+</body>
+</html>

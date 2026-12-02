@@ -1,0 +1,40 @@
+:root {
+  /* Fonds */
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #111118;
+  --bg-card: rgba(19, 19, 28, 0.78);
+  --bg-card-solid: #14141e;
+  --bg-input: rgba(255, 255, 255, 0.04);
+  --bg-input-focus: rgba(255, 255, 255, 0.07);
+
+  /* Bordures */
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --border-accent: #7c3aed;
+
+  /* Textes */
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1b5;
+  --text-muted: #6e6e82;
+
+  /* Accents & Dégradé Signature */
+  --accent-red: #e50914;
+  --accent-purple: #7c3aed;
+  --gradient-brand: linear-gradient(90deg, #e50914 0%, #9b2282 50%, #7c3aed 100%);
+  --gradient-brand-hover: linear-gradient(90deg, #f6121d 0%, #ad2991 50%, #8b46ff 100%);
+
+  /* États formulaire */
+  --color-error: #ff4d5e;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+
+  /* Rayons & Ombres */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.65);
+  --shadow-glow: 0 8px 28px rgba(124, 58, 237, 0.35);
+
+  /* Typographie */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}

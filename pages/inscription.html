@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Créer un compte — SoFly (SF)</title>
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body class="auth-body">
+  <header class="site-header">
+    <a href="../index.html" class="brand-logo" aria-label="Retour à l'accueil SoFly">
+      <img src="../assets/logo-sf.svg" alt="Logo SF" />
+      <span class="brand-name">SoFly</span>
+    </a>
+
+    <div class="header-actions">
+      <span class="header-hint">L'expérience commence ici.</span>
+      <a href="./connexion.html" class="btn btn-outline">Se connecter</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-labelledby="signupTitle">
+      <div class="auth-header">
+        <h1 id="signupTitle">Créez votre compte SoFly</h1>
+        <p>Rejoignez l'expérience streaming nouvelle génération.</p>
+      </div>
+
+      <div class="auth-alert auth-alert--error" id="signupAlert" role="alert"></div>
+
+      <form id="signupForm" novalidate>
+        <!-- Nom (MAJUSCULES) & Prénom(s) séparés -->
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label for="nom">Nom *</label>
+            <input
+              type="text"
+              id="nom"
+              name="nom"
+              class="form-control"
+              placeholder="VOTRE NOM"
+              autocomplete="family-name"
+              required
+            />
+            <small class="field-hint">Majuscules uniquement · lettres, tirets (-) et apostrophes (').</small>
+            <span class="field-error" id="nomError" aria-live="polite"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="prenom">Prénom(s) *</label>
+            <input
+              type="text"
+              id="prenom"
+              name="prenom"
+              class="form-control"
+              placeholder="Ex. Jean-Michel"
+              autocomplete="given-name"
+              required
+            />
+            <small class="field-hint">Lettres, tirets (-) et apostrophes (') uniquement.</small>
+            <span class="field-error" id="prenomError" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <!-- E-mail -->
+        <div class="form-group">
+          <label for="email">Adresse e-mail *</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="form-control"
+            placeholder="vous@exemple.com"
+            autocomplete="email"
+            required
+          />
+          <span class="field-error" id="emailError" aria-live="polite"></span>
+        </div>
+
+        <!-- Date de naissance -->
+        <div class="form-group">
+          <label for="dateNaissance">Date de naissance *</label>
+          <input
+            type="date"
+            id="dateNaissance"
+            name="dateNaissance"
+            class="form-control"
+            autocomplete="bday"
+            required
+          />
+          <span class="field-error" id="dateNaissanceError" aria-live="polite"></span>
+        </div>
+
+        <!-- Mot de passe -->
+        <div class="form-group">
+          <label for="motDePasse">Mot de passe *</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="motDePasse"
+              name="motDePasse"
+              class="form-control"
+              placeholder="Créez un mot de passe sécurisé"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              class="eye-toggle-btn"
+              data-target="motDePasse"
+              aria-label="Afficher ou masquer le mot de passe"
+            >
+              &#128065;
+            </button>
+          </div>
+          <div class="password-meter" aria-hidden="true">
+            <div class="password-meter-bar">
+              <div class="password-meter-fill" id="passwordStrengthFill"></div>
+            </div>
+            <span class="password-meter-label" id="passwordStrengthLabel">
+              8 car. min., 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial.
+            </span>
+          </div>
+          <span class="field-error" id="motDePasseError" aria-live="polite"></span>
+        </div>
+
+        <!-- Confirmation mot de passe -->
+        <div class="form-group">
+          <label for="confirmerMotDePasse">Confirmer le mot de passe *</label>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="confirmerMotDePasse"
+              name="confirmerMotDePasse"
+              class="form-control"
+              placeholder="Saisissez à nouveau votre mot de passe"
+              autocomplete="new-password"
+              required
+            />
+            <button
+              type="button"
+              class="eye-toggle-btn"
+              data-target="confirmerMotDePasse"
+              aria-label="Afficher ou masquer la confirmation du mot de passe"
+            >
+              &#128065;
+            </button>
+          </div>
+          <span class="field-error" id="confirmerMotDePasseError" aria-live="polite"></span>
+        </div>
+
+        <!-- Sélecteur de forfait -->
+        <div class="form-group">
+          <div class="plans-label-row">
+            <label for="planStandard" style="margin-bottom: 0;">Choisissez votre forfait *</label>
+            <span>Sans engagement</span>
+          </div>
+
+          <div class="plan-selector-grid" role="radiogroup" aria-label="Choix du forfait">
+            <label class="plan-option">
+              <input type="radio" id="planEssentiel" name="forfait" value="Essentiel" />
+              <div class="plan-card">
+                <div class="plan-card-top">
+                  <span class="plan-name">Essentiel</span>
+                  <span class="plan-radio-dot"></span>
+                </div>
+                <div class="plan-quality-text">HD</div>
+              </div>
+            </label>
+
+            <label class="plan-option">
+              <input type="radio" id="planStandard" name="forfait" value="Standard" checked />
+              <div class="plan-card">
+                <div class="plan-card-top">
+                  <span class="plan-name">Standard</span>
+                  <span class="plan-radio-dot"></span>
+                </div>
+                <div class="plan-quality-text">Full HD</div>
+              </div>
+            </label>
+
+            <label class="plan-option">
+              <input type="radio" id="planUltra" name="forfait" value="Ultra" />
+              <div class="plan-card">
+                <div class="plan-card-top">
+                  <span class="plan-name">Ultra</span>
+                  <span class="plan-radio-dot"></span>
+                </div>
+                <div class="plan-quality-text">4K + HDR</div>
+              </div>
+            </label>
+          </div>
+          <span class="field-error" id="forfaitError" aria-live="polite"></span>
+        </div>
+
+        <!-- CGU -->
+        <div class="checkbox-group">
+          <input type="checkbox" id="acceptCgu" name="acceptCgu" required />
+          <label for="acceptCgu" class="checkbox-label">
+            J'accepte les <a href="../index.html#forfaits">Conditions Générales d'Utilisation</a> et la
+            <a href="../index.html#forfaits">Politique de confidentialité</a> *
+          </label>
+        </div>
+        <span class="field-error checkbox-error" id="acceptCguError" aria-live="polite"></span>
+
+        <button type="submit" class="btn btn-primary btn-block">Créer mon compte</button>
+
+        <p class="auth-footer-switch">
+          Déjà inscrit ? <a href="./connexion.html">Se connecter</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© SoFly · Le streaming nouvelle génération</span>
+    <div class="footer-links">
+      <a href="../index.html">Confidentialité</a>
+      <a href="../index.html">Conditions d'utilisation</a>
+      <a href="../index.html">Aide</a>
+    </div>
+  </footer>
+
+  <script src="../js/auth-storage.js"></script>
+  <script src="../js/inscription.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoFly (SF) — Le cinéma et vos séries, sans limites</title>
+  <link rel="stylesheet" href="./css/variables.css" />
+  <link rel="stylesheet" href="./css/global.css" />
+  <link rel="stylesheet" href="./css/accueil.css" />
+</head>
+<body>
+  <div class="hero-wrapper">
+    <header class="site-header">
+      <div class="brand-group">
+        <a href="./index.html" class="brand-logo" aria-label="Accueil SoFly">
+          <img src="./assets/logo-sf.svg" alt="Logo SF" />
+          <span class="brand-name">SoFly</span>
+        </a>
+        <nav class="main-nav">
+          <a href="#catalogue" class="active">Catalogue</a>
+          <a href="#prochaines-sorties">Prochaines sorties</a>
+          <a href="#forfaits">Forfaits</a>
+        </nav>
+      </div>
+
+      <div class="header-actions" id="headerAuthActions">
+        <a href="./pages/connexion.html" class="btn btn-outline">Se connecter</a>
+        <a href="./pages/inscription.html" class="btn btn-primary">Créer un compte</a>
+      </div>
+    </header>
+
+    <section class="hero-content">
+      <div class="hero-left">
+        <p class="hero-eyebrow">LE GRAND ÉCRAN. PARTOUT AVEC VOUS.</p>
+        <h1 class="hero-title">Le cinéma et vos séries, sans limites.</h1>
+        <p class="hero-subtitle">
+          Films cultes, nouvelles séries, créations originales. Votre prochaine obsession est ici.
+        </p>
+
+        <form class="hero-quick-form" id="quickStartForm">
+          <input
+            type="email"
+            id="heroEmail"
+            placeholder="Votre adresse e-mail"
+            aria-label="Votre adresse e-mail"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Commencer</button>
+        </form>
+        <p class="hero-note">Sans engagement. À regarder sur tous vos écrans.</p>
+      </div>
+
+      <aside class="hero-featured-badge">
+        <span>UNE CRÉATION SOFLY</span>
+        <strong>AU-DELÀ</strong>
+        <small>Science-fiction · À découvrir</small>
+      </aside>
+    </section>
+  </div>
+
+  <main>
+    <!-- Section 1 : Tendances actuelles -->
+    <section class="catalog-section" id="catalogue">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Tendances actuelles</h2>
+          <p>Les histoires dont tout le monde parle.</p>
+        </div>
+        <div class="carousel-controls">
+          <a href="./pages/inscription.html" class="view-all-link">Tout voir</a>
+          <button type="button" class="arrow-btn" data-scroll="trendingRow" data-dir="-1" aria-label="Précédent">&#8592;</button>
+          <button type="button" class="arrow-btn" data-scroll="trendingRow" data-dir="1" aria-label="Suivant">&#8594;</button>
+        </div>
+      </div>
+      <div class="movies-row" id="trendingRow"></div>
+    </section>
+
+    <!-- Section 2 : Prochainement sur SoFly (avec dates officielles) -->
+    <section class="catalog-section" id="prochaines-sorties">
+      <div class="section-header">
+        <div class="section-title-group">
+          <h2>Prochainement sur SoFly</h2>
+          <p>De nouvelles histoires à l'horizon.</p>
+        </div>
+        <div class="carousel-controls">
+          <a href="./pages/inscription.html" class="view-all-link">Tout voir</a>
+          <button type="button" class="arrow-btn" data-scroll="upcomingRow" data-dir="-1" aria-label="Précédent">&#8592;</button>
+          <button type="button" class="arrow-btn" data-scroll="upcomingRow" data-dir="1" aria-label="Suivant">&#8594;</button>
+        </div>
+      </div>
+      <div class="movies-row" id="upcomingRow"></div>
+    </section>
+
+    <!-- Section 3 : Aperçu des forfaits -->
+    <section class="plans-preview" id="forfaits">
+      <div class="section-title-group">
+        <h2>Choisissez votre expérience</h2>
+        <p>Changez ou annulez votre forfait à tout moment.</p>
+      </div>
+      <div class="plans-grid">
+        <div class="plan-showcase-card">
+          <div>
+            <h3>Essentiel</h3>
+            <span class="plan-quality">Qualité HD 720p · 1 écran</span>
+          </div>
+          <div class="plan-price">7,99 € <span>/ mois</span></div>
+          <a href="./pages/inscription.html?plan=Essentiel" class="btn btn-outline">Choisir Essentiel</a>
+        </div>
+
+        <div class="plan-showcase-card featured">
+          <div>
+            <h3>Standard</h3>
+            <span class="plan-quality">Full HD 1080p · 2 écrans simultanés</span>
+          </div>
+          <div class="plan-price">11,99 € <span>/ mois</span></div>
+          <a href="./pages/inscription.html?plan=Standard" class="btn btn-primary">Choisir Standard</a>
+        </div>
+
+        <div class="plan-showcase-card">
+          <div>
+            <h3>Ultra</h3>
+            <span class="plan-quality">4K + HDR · Audio Spatial · 4 écrans</span>
+          </div>
+          <div class="plan-price">16,99 € <span>/ mois</span></div>
+          <a href="./pages/inscription.html?plan=Ultra" class="btn btn-outline">Choisir Ultra</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© SoFly · Le streaming nouvelle génération</span>
+    <div class="footer-links">
+      <span>Catalogue propulsé en temps réel · Titres & dates officielles</span>
+    </div>
+  </footer>
+
+  <script src="./js/api-catalogue.js"></script>
+</body>
+</html>

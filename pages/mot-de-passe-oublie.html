@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mot de passe oublié — SoFly (SF)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href="../assets/logo-sf.svg" />
+  <link rel="stylesheet" href="../css/variables.css" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/auth.css" />
+  <link rel="stylesheet" href="../css/legal.css" />
+</head>
+<body class="auth-body">
+  <header class="site-header">
+    <a href="../index.html" class="brand-logo" aria-label="Retour à l'accueil SoFly">
+      <img src="../assets/logo-sf.svg" alt="Logo SF" />
+      <span class="brand-name">SoFly</span>
+    </a>
+    <div class="header-actions">
+      <a href="../index.html" class="btn btn-outline">Retour à l'accueil</a>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <section class="auth-card auth-card--compact" aria-labelledby="forgotTitle" style="margin: 0 auto;">
+      <div class="auth-header">
+        <h1 id="forgotTitle">Mot de passe oublié</h1>
+        <p>Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.</p>
+      </div>
+
+      <div class="auth-alert auth-alert--success" id="forgotSuccess" role="status"></div>
+
+      <form id="forgotForm" novalidate>
+        <div class="form-group">
+          <label for="forgotEmail">Adresse e-mail *</label>
+          <input type="email" id="forgotEmail" class="form-control" placeholder="vous@exemple.com" autocomplete="email" required />
+          <span class="field-error" id="forgotEmailError" aria-live="polite"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Envoyer le lien</button>
+        <p class="auth-footer-switch">
+          Vous vous en souvenez ? <a href="./connexion.html">Se connecter</a>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© SoFly · Le streaming nouvelle génération</span>
+    <div class="footer-links">
+      <a href="./confidentialite.html">Confidentialité</a>
+      <a href="./cgu.html">Conditions d'utilisation</a>
+      <a href="./aide.html">Aide</a>
+    </div>
+  </footer>
+  <script src="../js/mot-de-passe-oublie.js"></script>
+</body>
+</html>

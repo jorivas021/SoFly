@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+  // Déjà connecté : pas besoin de créer un nouveau compte
+  if (getCurrentUser()) {
+    window.location.replace('./compte.html');
+    return;
+  }
+
   const form = document.getElementById('signupForm');
   const alertBox = document.getElementById('signupAlert');
 
@@ -22,7 +28,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // - Domaine : labels séparés par des points, sans tiret en début/fin de label
   // - Extension finale (TLD) : UNIQUEMENT des lettres alphabétiques (2 lettres min., ex. .com, .fr, .io -> rejette .2i ou .123)
   const STRICT_EMAIL_REGEX =
-    /^(?!.*\.\.)[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+    /^(?!.*\.\.)[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
 
   // Pré-remplissage éventuel via URL (?email=... ou ?plan=...)
   const params = new URLSearchParams(window.location.search);
@@ -33,9 +39,14 @@ document.addEventListener('DOMContentLoaded', () => {
     emailInput.value = prefillEmail.trim();
   }
   if (prefillPlan) {
-    const radio = document.querySelector(`input[name="forfait"][value="${prefillPlan}"]`);
+    const radio = [...document.querySelectorAll('input[name="forfait"]')].find((r) => r.value === prefillPlan);
     if (radio) radio.checked = true;
   }
+
+  // Bornes du sélecteur de date (aujourd'hui en heure locale)
+  const now = new Date();
+  dateInput.min = '1900-01-01';
+  dateInput.max = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   // Affichage / masquage mots de passe
   document.querySelectorAll('.eye-toggle-btn').forEach((btn) => {
@@ -327,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
   cguInput.addEventListener('change', validateCgu);
 
   // Soumission complète
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     alertBox.classList.remove('show');
     alertBox.textContent = '';
@@ -367,20 +378,33 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const newUser = {
-      id: Date.now(),
-      nom: nomInput.value.trim().toUpperCase(),
-      prenom: prenomInput.value.trim(),
-      email: emailNormalized,
-      dateNaissance: dateInput.value,
-      password: passwordInput.value,
-      forfait: selectedPlan,
-      watchlist: [...DEFAULT_WATCHLIST]
-    };
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
 
-    users.push(newUser);
-    saveSoFlyUsers(users);
-    setCurrentUserSession(newUser);
+    try {
+      const salt = generateSalt();
+      const newUser = {
+        id: Date.now(),
+        nom: nomInput.value.trim().toUpperCase(),
+        prenom: prenomInput.value.trim(),
+        email: emailNormalized,
+        dateNaissance: dateInput.value,
+        salt,
+        passwordHash: await hashPassword(passwordInput.value, salt),
+        forfait: selectedPlan,
+        watchlist: [...DEFAULT_WATCHLIST]
+      };
+
+      users.push(newUser);
+      if (!saveSoFlyUsers(users)) throw new Error('Stockage local indisponible');
+      startSession(newUser, false);
+    } catch (error) {
+      console.error(error);
+      alertBox.textContent = "Impossible d'enregistrer le compte (stockage local ou HTTPS indisponible). Réessayez depuis un navigateur standard.";
+      alertBox.classList.add('show');
+      submitBtn.disabled = false;
+      return;
+    }
 
     window.location.href = './compte.html';
   });

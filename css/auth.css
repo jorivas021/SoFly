@@ -352,3 +352,8 @@
   margin-top: -10px;
   margin-bottom: 14px;
 }
+/* Focus clavier sur les cartes de forfait */
+.plan-option input[type="radio"]:focus-visible + .plan-card {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 2px;
+}

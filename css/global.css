@@ -154,7 +154,9 @@ input {
 
 .footer-links {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
 }
 
 .footer-links a:hover {
@@ -168,7 +170,20 @@ input {
     padding: 16px 20px;
   }
 
-  .main-nav,
+  .site-header {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand-group {
+    flex-wrap: wrap;
+    gap: 12px 20px;
+  }
+
+  .main-nav {
+    gap: 16px;
+  }
+
   .header-hint {
     display: none;
   }
@@ -177,5 +192,24 @@ input {
     flex-direction: column;
     gap: 10px;
     text-align: center;
+  }
+}
+
+/* Accessibilité : focus clavier visible + respect de "réduire les animations" */
+:focus-visible {
+  outline: 2px solid var(--accent-purple);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
   }
 }

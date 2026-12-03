@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Créer un compte — SoFly (SF)</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo-sf.svg" />
   <link rel="stylesheet" href="../css/variables.css" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/auth.css" />
@@ -44,7 +45,7 @@
               autocomplete="family-name"
               required
             />
-            <small class="field-hint">Majuscules uniquement · lettres, tirets (-) et apostrophes (').</small>
+            <small class="field-hint">Majuscules uniquement · lettres (accents autorisés), espaces, tirets (-) et apostrophes (').</small>
             <span class="field-error" id="nomError" aria-live="polite"></span>
           </div>
 
@@ -59,7 +60,7 @@
               autocomplete="given-name"
               required
             />
-            <small class="field-hint">Lettres, tirets (-) et apostrophes (') uniquement.</small>
+            <small class="field-hint">Lettres (accents autorisés), espaces, tirets (-) et apostrophes (').</small>
             <span class="field-error" id="prenomError" aria-live="polite"></span>
           </div>
         </div>
@@ -90,6 +91,7 @@
             autocomplete="bday"
             required
           />
+          <small class="field-hint">13 ans minimum.</small>
           <span class="field-error" id="dateNaissanceError" aria-live="polite"></span>
         </div>
 
@@ -115,12 +117,12 @@
               &#128065;
             </button>
           </div>
-          <div class="password-meter" aria-hidden="true">
+          <div class="password-meter">
             <div class="password-meter-bar">
               <div class="password-meter-fill" id="passwordStrengthFill"></div>
             </div>
-            <span class="password-meter-label" id="passwordStrengthLabel">
-              8 car. min., 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial.
+            <span class="password-meter-label" id="passwordStrengthLabel" aria-live="polite">
+              8 car. min., 1 majuscule, 1 minuscule, 1 chiffre et 1 caractère spécial, sans espace.
             </span>
           </div>
           <span class="field-error" id="motDePasseError" aria-live="polite"></span>
@@ -154,11 +156,11 @@
         <!-- Sélecteur de forfait -->
         <div class="form-group">
           <div class="plans-label-row">
-            <label for="planStandard" style="margin-bottom: 0;">Choisissez votre forfait *</label>
+            <label id="planLabel" style="margin-bottom: 0;">Choisissez votre forfait *</label>
             <span>Sans engagement</span>
           </div>
 
-          <div class="plan-selector-grid" role="radiogroup" aria-label="Choix du forfait">
+          <div class="plan-selector-grid" role="radiogroup" aria-labelledby="planLabel">
             <label class="plan-option">
               <input type="radio" id="planEssentiel" name="forfait" value="Essentiel" />
               <div class="plan-card">
@@ -166,7 +168,7 @@
                   <span class="plan-name">Essentiel</span>
                   <span class="plan-radio-dot"></span>
                 </div>
-                <div class="plan-quality-text">HD</div>
+                <div class="plan-quality-text">HD 720p · 1 écran<br />7,99 € / mois</div>
               </div>
             </label>
 
@@ -177,7 +179,7 @@
                   <span class="plan-name">Standard</span>
                   <span class="plan-radio-dot"></span>
                 </div>
-                <div class="plan-quality-text">Full HD</div>
+                <div class="plan-quality-text">Full HD 1080p · 2 écrans<br />11,99 € / mois</div>
               </div>
             </label>
 
@@ -188,7 +190,7 @@
                   <span class="plan-name">Ultra</span>
                   <span class="plan-radio-dot"></span>
                 </div>
-                <div class="plan-quality-text">4K + HDR</div>
+                <div class="plan-quality-text">4K + HDR · 4 écrans<br />16,99 € / mois</div>
               </div>
             </label>
           </div>
@@ -199,8 +201,8 @@
         <div class="checkbox-group">
           <input type="checkbox" id="acceptCgu" name="acceptCgu" required />
           <label for="acceptCgu" class="checkbox-label">
-            J'accepte les <a href="../index.html#forfaits">Conditions Générales d'Utilisation</a> et la
-            <a href="../index.html#forfaits">Politique de confidentialité</a> *
+            J'accepte les <a href="./cgu.html" target="_blank" rel="noopener">Conditions Générales d'Utilisation</a> et la
+            <a href="./confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité</a> *
           </label>
         </div>
         <span class="field-error checkbox-error" id="acceptCguError" aria-live="polite"></span>
@@ -217,9 +219,9 @@
   <footer class="site-footer">
     <span>© SoFly · Le streaming nouvelle génération</span>
     <div class="footer-links">
-      <a href="../index.html">Confidentialité</a>
-      <a href="../index.html">Conditions d'utilisation</a>
-      <a href="../index.html">Aide</a>
+      <a href="./confidentialite.html">Confidentialité</a>
+      <a href="./cgu.html">Conditions d'utilisation</a>
+      <a href="./aide.html">Aide</a>
     </div>
   </footer>
 

@@ -1,7 +1,10 @@
-// Remplace par ta clé API TMDB v3 gratuite (https://www.themoviedb.org/settings/api)
+// Clé TMDB v3 gratuite (usage pédagogique). Obtenez la vôtre sur https://www.themoviedb.org/settings/api
 const TMDB_API_KEY = '9c88d4a02fe8e97ee0f188cba40f5423';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+const TMDB_TIMEOUT_MS = 6000;
+const CAROUSEL_VISIBLE = 7;   // cartes visibles dans le carrousel
+const CAROUSEL_MAX = 14;      // cartes max révélées par « Tout voir »
 
 // Catalogue de secours fidèle à la maquette SoFly (garantit un affichage parfait même hors-ligne)
 const FALLBACK_TRENDING = [
@@ -30,113 +33,212 @@ function formatFrenchDate(isoDate) {
   return `${day}/${month}/${year}`;
 }
 
-function createMovieCard(movie, isUpcoming = false) {
-  const card = document.createElement('article');
-  card.className = 'movie-card';
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TMDB_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Erreur TMDB ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
-  let badgeHtml = '';
+async function fetchTMDBMovies() {
+  const fallback = { trending: FALLBACK_TRENDING, upcoming: FALLBACK_UPCOMING, live: false };
+  if (!TMDB_API_KEY) return fallback;
+
+  try {
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+    const [trendingData, upcomingData] = await Promise.all([
+      fetchJson(`${TMDB_BASE_URL}/trending/movie/week?api_key=${TMDB_API_KEY}&language=fr-FR`),
+      fetchJson(`${TMDB_BASE_URL}/discover/movie?api_key=${TMDB_API_KEY}&language=fr-FR&include_adult=false&primary_release_date.gte=${today}&sort_by=popularity.desc`)
+    ]);
+
+    if (!Array.isArray(trendingData.results) || !Array.isArray(upcomingData.results)) {
+      throw new Error('Réponse TMDB inattendue');
+    }
+
+    const trending = trendingData.results
+      .filter((item) => item.poster_path)
+      .slice(0, CAROUSEL_MAX)
+      .map((item, idx) => ({
+        id: item.id,
+        title: item.title,
+        genre: item.vote_average ? `Film · Note ${item.vote_average.toFixed(1)}/10` : 'Film',
+        badge: idx === 0 ? 'TOP 1' : null,
+        badgeType: 'top',
+        poster: `${TMDB_IMG_BASE}${item.poster_path}`
+      }));
+
+    const upcoming = upcomingData.results
+      .filter((item) => item.poster_path && item.release_date)
+      .slice(0, CAROUSEL_MAX)
+      .sort((a, b) => a.release_date.localeCompare(b.release_date))
+      .map((item) => ({
+        id: item.id,
+        title: item.title,
+        genre: 'Film · Prochainement',
+        releaseDate: formatFrenchDate(item.release_date),
+        poster: `${TMDB_IMG_BASE}${item.poster_path}`
+      }));
+
+    if (!trending.length || !upcoming.length) throw new Error('Catalogue TMDB vide');
+    return { trending, upcoming, live: true };
+  } catch (error) {
+    console.warn('Utilisation du catalogue local SoFly :', error.message);
+    return fallback;
+  }
+}
+
+/* ---------- Ma liste (utilisateur connecté) ---------- */
+function isInWatchlist(user, movie) {
+  return Array.isArray(user.watchlist) && user.watchlist.some((m) => String(m.id) === String(movie.id));
+}
+
+function toggleWatchlist(user, movie) {
+  if (!Array.isArray(user.watchlist)) user.watchlist = [];
+  if (isInWatchlist(user, movie)) {
+    user.watchlist = user.watchlist.filter((m) => String(m.id) !== String(movie.id));
+  } else {
+    user.watchlist.push({ id: movie.id, title: movie.title, meta: movie.genre, poster: movie.poster });
+  }
+  updateUser(user);
+}
+
+/* ---------- Cartes ---------- */
+function createMovieCard(movie, isUpcoming, user, index) {
+  const card = createEl('article', 'movie-card');
+  if (index >= CAROUSEL_VISIBLE) card.classList.add('is-extra');
+
+  const box = createEl('div', 'poster-box');
+
   if (isUpcoming && movie.releaseDate) {
-    badgeHtml = `<span class="badge-tag badge-release">Sortie le ${movie.releaseDate}</span>`;
+    box.append(createEl('span', 'badge-tag badge-release', `Sortie le ${movie.releaseDate}`));
   } else if (movie.badge) {
-    const cls = movie.badgeType === 'top' ? 'badge-top' : 'badge-new';
-    badgeHtml = `<span class="badge-tag ${cls}">${movie.badge}</span>`;
+    box.append(createEl('span', `badge-tag ${movie.badgeType === 'top' ? 'badge-top' : 'badge-new'}`, movie.badge));
   }
 
-  card.innerHTML = `
-    <div class="poster-box">
-      ${badgeHtml}
-      <img src="${movie.poster}" alt="${movie.title}" loading="lazy" />
-      <h3 class="poster-title-overlay">${movie.title}</h3>
-    </div>
-    <p class="movie-meta">${movie.genre}</p>
-  `;
+  const img = document.createElement('img');
+  img.src = movie.poster;
+  img.alt = movie.title;
+  img.loading = 'lazy';
+  box.append(img, createEl('h3', 'poster-title-overlay', movie.title));
+  card.append(box, createEl('p', 'movie-meta', movie.genre));
 
-  card.addEventListener('click', () => {
-    window.location.href = './pages/inscription.html';
-  });
+  if (user) {
+    // Connecté : bouton « Ma liste »
+    const btn = createEl('button', 'add-btn');
+    btn.type = 'button';
+    const refresh = () => {
+      const inList = isInWatchlist(user, movie);
+      btn.textContent = inList ? '✓ Dans ma liste' : '+ Ma liste';
+      btn.setAttribute('aria-pressed', String(inList));
+      btn.setAttribute('aria-label', `${inList ? 'Retirer' : 'Ajouter'} ${movie.title} ${inList ? 'de' : 'à'} ma liste`);
+    };
+    btn.addEventListener('click', () => {
+      toggleWatchlist(user, movie);
+      refresh();
+    });
+    refresh();
+    box.append(btn);
+  } else {
+    // Visiteur : la carte mène à l'inscription (accessible au clavier)
+    card.tabIndex = 0;
+    card.setAttribute('role', 'link');
+    card.setAttribute('aria-label', `${movie.title} — créer un compte pour regarder`);
+    const go = () => { window.location.href = './pages/inscription.html'; };
+    card.addEventListener('click', go);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        go();
+      }
+    });
+  }
 
   return card;
 }
 
-async function fetchTMDBMovies() {
-  if (!TMDB_API_KEY) {
-    return { trending: FALLBACK_TRENDING, upcoming: FALLBACK_UPCOMING };
-  }
+function fillRow(row, movies, isUpcoming, user) {
+  row.replaceChildren(...movies.map((m, i) => createMovieCard(m, isUpcoming, user, i)));
+}
 
-  try {
-    const today = new Date().toISOString().split('T')[0];
-    const [trendingRes, upcomingRes] = await Promise.all([
-      fetch(`${TMDB_BASE_URL}/trending/movie/week?api_key=${TMDB_API_KEY}&language=fr-FR`),
-      fetch(`${TMDB_BASE_URL}/discover/movie?api_key=${TMDB_API_KEY}&language=fr-FR&primary_release_date.gte=${today}&sort_by=popularity.desc`)
-    ]);
+/* « Tout voir » : déplie la rangée en grille (sans quitter la page) */
+function setupExpandButtons() {
+  document.querySelectorAll('[data-expand]').forEach((btn) => {
+    const row = document.getElementById(btn.dataset.expand);
+    if (!row) return;
+    const arrows = document.querySelectorAll(`.arrow-btn[data-scroll="${btn.dataset.expand}"]`);
 
-    if (!trendingRes.ok || !upcomingRes.ok) throw new Error('Erreur réseau TMDB');
+    if (!row.querySelector('.is-extra')) {
+      btn.hidden = true; // rien de plus à montrer
+      return;
+    }
 
-    const trendingData = await trendingRes.json();
-    const upcomingData = await upcomingRes.json();
-
-    const trending = trendingData.results.slice(0, 7).map((item, idx) => ({
-      id: item.id,
-      title: item.title,
-      genre: `Film · Note ${item.vote_average ? item.vote_average.toFixed(1) : 'N/A'}/10`,
-      badge: idx === 0 ? 'TOP 1' : idx === 2 ? 'NOUVEAU' : null,
-      badgeType: idx === 0 ? 'top' : 'new',
-      poster: item.poster_path ? `${TMDB_IMG_BASE}${item.poster_path}` : FALLBACK_TRENDING[idx % FALLBACK_TRENDING.length].poster
-    }));
-
-    const upcoming = upcomingData.results.slice(0, 7).map((item, idx) => ({
-      id: item.id,
-      title: item.title,
-      genre: 'Film · Prochainement',
-      releaseDate: formatFrenchDate(item.release_date),
-      poster: item.poster_path ? `${TMDB_IMG_BASE}${item.poster_path}` : FALLBACK_UPCOMING[idx % FALLBACK_UPCOMING.length].poster
-    }));
-
-    return { trending, upcoming };
-  } catch (error) {
-    console.warn('Utilisation du catalogue local SoFly :', error.message);
-    return { trending: FALLBACK_TRENDING, upcoming: FALLBACK_UPCOMING };
-  }
+    btn.addEventListener('click', () => {
+      const expanded = row.classList.toggle('is-expanded');
+      btn.textContent = expanded ? 'Réduire' : 'Tout voir';
+      btn.setAttribute('aria-expanded', String(expanded));
+      arrows.forEach((a) => { a.disabled = expanded; });
+    });
+  });
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
   const trendingRow = document.getElementById('trendingRow');
   const upcomingRow = document.getElementById('upcomingRow');
   const quickStartForm = document.getElementById('quickStartForm');
+  const currentUser = getCurrentUser();
 
-  // Redirection fluide depuis le champ e-mail de l'accueil vers l'inscription
-  if (quickStartForm) {
-    quickStartForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('heroEmail').value.trim();
-      const target = email
-        ? `./pages/inscription.html?email=${encodeURIComponent(email)}`
-        : './pages/inscription.html';
-      window.location.href = target;
-    });
+  // Utilisateur connecté : bouton d'en-tête + plus de formulaire d'inscription rapide
+  const headerActions = document.getElementById('headerAuthActions');
+  if (currentUser && headerActions) {
+    const link = createEl('a', 'btn btn-primary', `Mon espace (${currentUser.prenom})`);
+    link.href = './pages/compte.html';
+    headerActions.replaceChildren(link);
   }
 
-  // Boutons flèches de défilement horizontal
+  if (quickStartForm) {
+    if (currentUser) {
+      quickStartForm.style.display = 'none';
+      const note = document.querySelector('.hero-note');
+      if (note) note.style.display = 'none';
+    } else {
+      quickStartForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('heroEmail').value.trim();
+        window.location.href = email
+          ? `./pages/inscription.html?email=${encodeURIComponent(email)}`
+          : './pages/inscription.html';
+      });
+    }
+  }
+
+  // Flèches de défilement horizontal
   document.querySelectorAll('.arrow-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const row = document.getElementById(btn.dataset.scroll);
-      if (row) {
-        row.scrollBy({ left: Number(btn.dataset.dir) * 420, behavior: 'smooth' });
-      }
+      if (row) row.scrollBy({ left: Number(btn.dataset.dir) * 420, behavior: 'smooth' });
     });
   });
 
   // Chargement du catalogue
-  const { trending, upcoming } = await fetchTMDBMovies();
-  trending.forEach((movie) => trendingRow.appendChild(createMovieCard(movie, false)));
-  upcoming.forEach((movie) => upcomingRow.appendChild(createMovieCard(movie, true)));
+  const { trending, upcoming, live } = await fetchTMDBMovies();
+  fillRow(trendingRow, trending, false, currentUser);
+  fillRow(upcomingRow, upcoming, true, currentUser);
+  setupExpandButtons();
 
-  // Si un utilisateur est déjà connecté, adapter le bouton header
-  const currentUser = JSON.parse(localStorage.getItem('sofly_current_user') || 'null');
-  const headerActions = document.getElementById('headerAuthActions');
-  if (currentUser && headerActions) {
-    headerActions.innerHTML = `
-      <a href="./pages/compte.html" class="btn btn-primary">Mon espace (${currentUser.prenom})</a>
-    `;
+  // Pied de page honnête sur l'origine des données (+ mention TMDB obligatoire)
+  const status = document.getElementById('catalogStatus');
+  const notice = document.getElementById('tmdbNotice');
+  if (status) {
+    status.textContent = live
+      ? 'Catalogue en temps réel · données TMDB'
+      : 'Catalogue de démonstration (titres fictifs)';
   }
+  if (notice) notice.hidden = !live;
 });

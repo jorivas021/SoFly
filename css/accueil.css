@@ -352,3 +352,49 @@
     flex-direction: column;
   }
 }
+
+/* « Tout voir » (bouton), flèches désactivées, bouton Ma liste */
+button.view-all-link {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.movies-row .is-extra {
+  display: none;
+}
+
+.movies-row.is-expanded {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  overflow: visible;
+}
+
+.movies-row.is-expanded .is-extra {
+  display: flex;
+}
+
+.add-btn {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(12, 12, 18, 0.86);
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.add-btn[aria-pressed="true"] {
+  background: var(--accent-purple);
+  border-color: var(--accent-purple);
+}

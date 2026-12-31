@@ -73,6 +73,8 @@ function mapTmdbItem(raw, idx, badgeMode, db) {
     badge = { text: `Sortie ${p[2]}/${p[1]}/${p[0]}`, style: 'dark' };
   } else if (badgeMode === 'top') {
     badge = { text: `★ ${typeof raw.vote_average === 'number' ? raw.vote_average.toFixed(1) : '8.0'}`, style: 'dark' };
+  } else if (badgeMode === 'free') {
+    badge = { text: 'GRATUIT / PUB', style: 'dark' };
   }
 
   return {
@@ -180,6 +182,79 @@ router.get('/catalog', async (_req, res) => {
       source: 'local-fallback'
     });
   }
+});
+
+// Gratuit & Legal page endpoint (direct local CC/public domain + TMDB free/ads by region)
+router.get('/legal-free', async (req, res) => {
+  const db = getDb();
+  const regionRaw = String(req.query.region || 'FR').toUpperCase();
+  const region = ALLOWED_REGIONS.has(regionRaw) ? regionRaw : 'FR';
+  const typeRaw = String(req.query.type || 'all').toLowerCase();
+  const typeFilter = typeRaw === 'movie' || typeRaw === 'tv' ? typeRaw : 'all';
+  const genreFilter = sanitizeText(req.query.genre || '', 40).toLowerCase();
+
+  const matchesFilter = (item) => {
+    if (typeFilter !== 'all' && item.media_type !== typeFilter) return false;
+    if (genreFilter && genreFilter !== 'tout') {
+      return (item.genre || '').toLowerCase().includes(genreFilter);
+    }
+    return true;
+  };
+
+  // All local media with direct playable sources (Creative Commons / Public Domain)
+  const localAll = db.media.filter((m) => !m.is_upcoming && Array.isArray(m.sources) && m.sources.length > 0);
+
+  let providersAll = [];
+  let effectiveRegion = region;
+  let tmdbEnabled = Boolean(getTmdbKey());
+
+  if (tmdbEnabled) {
+    try {
+      const fetchDiscover = async (reg) => {
+        const [moviesData, tvData] = await Promise.all([
+          tmdbProxy('/discover/movie', {
+            watch_region: reg,
+            with_watch_monetization_types: 'free|ads',
+            sort_by: 'popularity.desc'
+          }),
+          tmdbProxy('/discover/tv', {
+            watch_region: reg,
+            with_watch_monetization_types: 'free|ads',
+            sort_by: 'popularity.desc'
+          })
+        ]);
+        const movies = (moviesData?.results || []).slice(0, 12).map((r, i) => mapTmdbItem({ ...r, media_type: 'movie' }, i, 'free', db));
+        const tv = (tvData?.results || []).slice(0, 12).map((r, i) => mapTmdbItem({ ...r, media_type: 'tv' }, i, 'free', db));
+        return [...movies, ...tv];
+      };
+
+      providersAll = await fetchDiscover(region);
+      if (!providersAll.length && region !== 'FR') {
+        providersAll = await fetchDiscover('FR');
+        if (providersAll.length) effectiveRegion = 'FR';
+      }
+    } catch (err) {
+      console.warn('[SoFly legal-free fallback]', err.message);
+      tmdbEnabled = false;
+    }
+  }
+
+  const genreSet = new Set();
+  [...localAll, ...providersAll].forEach((item) => {
+    if (item.genre) genreSet.add(item.genre);
+  });
+
+  const directPlay = localAll.filter(matchesFilter);
+  const providersFree = providersAll.filter(matchesFilter);
+
+  return res.json({
+    region,
+    effectiveRegion,
+    tmdbEnabled,
+    availableGenres: Array.from(genreSet).sort((a, b) => a.localeCompare(b, 'fr')),
+    directPlay,
+    providersFree
+  });
 });
 
 router.get('/media/:id', async (req, res) => {

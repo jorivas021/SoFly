@@ -1,9 +1,9 @@
-# Variables d'environnement et secrets (TRÈS IMPORTANT)
+# Variables d'environnement et secrets (TRES IMPORTANT)
 .env
 .env.*
 !.env.example
 
-# Dépendances
+# Dependances
 node_modules/
 
 # Builds & caches
@@ -13,10 +13,10 @@ build/
 *.log
 npm-debug.log*
 
-# Base de données locale de test (comptes / progression / imports locaux)
+# Base de donnees locale de test (comptes / progression / imports locaux)
 backend/data/*.json
 
-# Fichiers système et éditeurs
+# Fichiers systeme et editeurs
 .DS_Store
 Thumbs.db
 .vscode/

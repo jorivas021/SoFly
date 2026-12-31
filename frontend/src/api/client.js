@@ -18,6 +18,11 @@ async function request(path, options = {}) {
 
 export const api = {
   getCatalog: () => request('/catalog'),
+  getLegalFree: ({ region = 'FR', type = 'all', genre = '' } = {}) => {
+    const params = new URLSearchParams({ region, type });
+    if (genre && genre !== 'Tout') params.set('genre', genre);
+    return request(`/legal-free?${params.toString()}`);
+  },
   getMedia: (id, region = 'FR') =>
     request(`/media/${encodeURIComponent(id)}?region=${encodeURIComponent(region)}`),
   search: (q) => request(`/search?q=${encodeURIComponent(q)}`),

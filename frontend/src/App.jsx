@@ -4,6 +4,7 @@ import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import DetailModal from './components/DetailModal.jsx';
 import CatalogPage from './pages/CatalogPage.jsx';
+import LegalFreePage from './pages/LegalFreePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import SignupPage from './pages/SignupPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
@@ -192,6 +193,16 @@ export default function App() {
         )}
         {view === 'admin' && user?.role === 'admin' && (
           <AdminPage allMedia={allMedia} onRefreshCatalog={loadCatalog} />
+        )}
+        {view === 'legal-free' && (
+          <LegalFreePage
+            user={user}
+            region={region}
+            onRegionChange={handleRegionChange}
+            watchlistIds={watchlistIds}
+            onOpenItem={openItem}
+            onToggleList={handleToggleList}
+          />
         )}
         {view === 'catalog' && (
           <CatalogPage

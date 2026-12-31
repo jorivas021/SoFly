@@ -48,6 +48,13 @@ export default function Navbar({
             >
               Catalogue
             </button>
+            <button
+              type="button"
+              onClick={() => go('legal-free')}
+              className={`py-5 border-b-2 transition-colors whitespace-nowrap ${view === 'legal-free' ? 'border-emerald-400 text-emerald-300' : 'border-transparent text-zinc-400 hover:text-emerald-300'}`}
+            >
+              Gratuit &amp; Légal
+            </button>
             {user && (
               <button
                 type="button"
@@ -106,7 +113,7 @@ export default function Navbar({
                   if (view !== 'catalog') setView('catalog');
                 }}
                 placeholder="Rechercher..."
-                className="hidden lg:block w-48 xl:w-60 px-3.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-purple-500"
+                className="hidden lg:block w-48 xl:w-56 px-3.5 py-1.5 rounded-lg bg-white/[0.06] border border-white/10 text-sm text-white placeholder-zinc-400 focus:outline-none focus:border-purple-500"
               />
             </>
           )}
@@ -191,6 +198,7 @@ export default function Navbar({
           )}
           <div className="flex flex-col sm:flex-row gap-2">
             <button type="button" onClick={() => go('catalog')} className="px-3.5 py-2 rounded-lg bg-white/10 text-xs font-medium text-white text-left">Catalogue</button>
+            <button type="button" onClick={() => go('legal-free')} className="px-3.5 py-2 rounded-lg bg-emerald-500/15 border border-emerald-400/25 text-xs font-medium text-emerald-200 text-left">Gratuit &amp; Légal</button>
             {user && <button type="button" onClick={() => go('profile')} className="px-3.5 py-2 rounded-lg bg-white/5 text-xs text-zinc-200 text-left">Mon espace</button>}
             {user?.role === 'admin' && <button type="button" onClick={() => go('admin')} className="px-3.5 py-2 rounded-lg bg-purple-600/20 text-xs text-purple-200 text-left">Admin Sources</button>}
           </div>

@@ -1,0 +1,23 @@
+# Variables d'environnement et secrets (TRÈS IMPORTANT)
+.env
+.env.*
+!.env.example
+
+# Dépendances
+node_modules/
+
+# Builds & caches
+dist/
+build/
+.vite/
+*.log
+npm-debug.log*
+
+# Base de données locale de test (comptes / progression / imports locaux)
+backend/data/*.json
+
+# Fichiers système et éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

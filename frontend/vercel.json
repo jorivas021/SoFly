@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://REMPLACE-PAR-TON-BACKEND.onrender.com/api/$1"
+      "destination": "https://sofly-wyl2.onrender.com/"
     },
     {
       "source": "/(.*)",

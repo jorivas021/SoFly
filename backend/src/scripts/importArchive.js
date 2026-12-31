@@ -1,13 +1,22 @@
 // ============================================================================
 // SoFly — Import automatique de films complets libres de droits
 // Source : API publique et gratuite d'Internet Archive (sans clé API)
+// DB     : Supabase/PostgreSQL si DATABASE_URL est défini dans .env, sinon JSON local
 // Usage  : npm run import:archive
 //          npm run import:archive -- --limit=24
 //          npm run import:archive -- --recent --limit=15
 // ============================================================================
 
-import { getDb, saveDb } from '../db.js';
+import dotenv from 'dotenv';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { initDb, getDb, saveDb, closeDb } from '../db.js';
 import { sanitizeText } from '../security.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// Charge backend/.env en priorité, puis la racine ../.env
+dotenv.config({ path: path.resolve(__dirname, '..', '..', '.env') });
+dotenv.config({ path: path.resolve(__dirname, '..', '..', '..', '.env') });
 
 const DEFAULT_LIMIT = 20;
 
@@ -53,7 +62,7 @@ function formatDuration(raw) {
 
 async function fetchJson(url) {
   const res = await fetch(url, {
-    headers: { 'User-Agent': 'SoFly-Catalog-Importer/2.2' }
+    headers: { 'User-Agent': 'SoFly-Catalog-Importer/2.3' }
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} pour ${url}`);
   return res.json();
@@ -70,6 +79,11 @@ function parseLimit() {
 const isRecent = process.argv.includes('--recent');
 
 async function main() {
+  const dbStatus = await initDb();
+  console.log(
+    `Base cible : ${dbStatus.mode === 'postgres' ? '✅ Supabase / PostgreSQL (DATABASE_URL)' : '📁 JSON local (backend/data/sofly-db.json)'}`
+  );
+
   const limit = parseLimit();
   const query = isRecent
     ? 'mediatype:movies AND format:"MPEG4" AND licenseurl:*creativecommons* AND year:[2000 TO 2026]'
@@ -96,6 +110,7 @@ async function main() {
   const docs = searchData?.response?.docs || [];
   if (!docs.length) {
     console.log('Aucun résultat retourné par Internet Archive.');
+    await closeDb();
     return;
   }
 
@@ -180,11 +195,17 @@ async function main() {
   }
 
   saveDb();
+  await closeDb();
   console.log(`\n✅ Import terminé : ${added} film(s) ajouté(s), ${skipped} déjà présent(s).`);
-  console.log('   Relancez ou rafraîchissez SoFly pour les voir dans le catalogue.');
+  console.log(
+    dbStatus.mode === 'postgres'
+      ? '   Rafraîchis simplement ton site SoFly en ligne pour voir les nouveaux films !'
+      : '   Relancez ou rafraîchissez SoFly en local pour les voir dans le catalogue.'
+  );
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('❌ Échec de l’import Internet Archive :', err.message);
+  await closeDb().catch(() => {});
   process.exit(1);
 });

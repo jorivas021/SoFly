@@ -134,3 +134,15 @@ export function saveDb() {
     persistLocalFile();
   }
 }
+
+export async function flushDb() {
+  await pendingSave;
+}
+
+export async function closeDb() {
+  await pendingSave;
+  if (pgPool) {
+    await pgPool.end();
+    pgPool = null;
+  }
+}

@@ -11,6 +11,25 @@ export const PLANS = [
   { id: 'ultra', name: 'Ultra', quality: '4K + HDR', price: '17,99 €/mois', desc: '4 écrans · 4K HDR & Dolby Atmos' }
 ];
 
+// Validates Nom (required) or Prénom (optional). Rejects HTML tags, scripts, digits, and unsafe symbols.
+export function validatePersonName(val, { required = true, label = 'Ce champ' } = {}) {
+  const clean = String(val || '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
+  if (!clean) {
+    if (required) return { ok: false, error: `${label} est requis.` };
+    return { ok: true, value: '' };
+  }
+  if (/[<>;"`\\/]/.test(clean)) {
+    return { ok: false, error: 'Caractères HTML ou spéciaux interdits.' };
+  }
+  if (clean.length < 2 || clean.length > 40) {
+    return { ok: false, error: `${label} doit contenir entre 2 et 40 caractères.` };
+  }
+  if (!/^[\p{L}][\p{L}\s'-]{1,39}$/u.test(clean)) {
+    return { ok: false, error: 'Lettres, espaces, apostrophes et tirets uniquement.' };
+  }
+  return { ok: true, value: clean };
+}
+
 // Rejects numeric or invalid TLDs like .22, .2i, consecutive dots, etc.
 export function validateEmail(val) {
   const clean = String(val || '').trim().toLowerCase();

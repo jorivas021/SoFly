@@ -52,9 +52,15 @@ export function isValidAge(isoDate) {
 
 export const registerSchema = z.object({
   nom: z.string().trim().min(2, 'Minimum 2 caractères').max(40, 'Maximum 40 caractères')
-    .regex(/^[\p{L}][\p{L}\s'-]{1,39}$/u, 'Lettres, espaces et tirets uniquement'),
-  prenom: z.string().trim().min(2, 'Minimum 2 caractères').max(40, 'Maximum 40 caractères')
-    .regex(/^[\p{L}][\p{L}\s'-]{1,39}$/u, 'Lettres, espaces et tirets uniquement'),
+    .regex(/^[\p{L}][\p{L}\s'-]{1,39}$/u, 'Nom invalide : lettres, espaces, apostrophes et tirets uniquement (HTML interdit)'),
+  prenom: z.preprocess(
+    (v) => (v == null ? '' : String(v).trim()),
+    z.string().max(40, 'Maximum 40 caractères')
+      .refine(
+        (v) => v === '' || (v.length >= 2 && /^[\p{L}][\p{L}\s'-]{1,39}$/u.test(v)),
+        'Prénom invalide : lettres, espaces, apostrophes et tirets uniquement (HTML interdit)'
+      )
+  ),
   pseudo: z.string().trim().min(3, 'Minimum 3 caractères').max(20, 'Maximum 20 caractères')
     .transform((v) => v.replace(/^@+/, ''))
     .refine((v) => /^[a-zA-Z0-9][a-zA-Z0-9._-]{1,18}[a-zA-Z0-9]$/.test(v), 'Caractères autorisés : lettres, chiffres, . _ -')
